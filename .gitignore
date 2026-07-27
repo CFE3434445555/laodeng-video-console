@@ -14,3 +14,4 @@ config/cankao02.json
 config/verify-b-template.json
 src/remotion/Episode*.tsx
 src/remotion/KeywordInfoGrammarDemo.tsx
+scripts/prepare-episode06-assets.py
