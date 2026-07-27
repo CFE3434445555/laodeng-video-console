@@ -1,0 +1,16 @@
+node_modules/
+.env
+.runtime/
+cache/
+outputs/
+state/
+public/assets/
+public/episode06/
+public/episode07/
+public/keyword-demo/
+public/presets/
+public/ppt-folder.js
+config/cankao02.json
+config/verify-b-template.json
+src/remotion/Episode*.tsx
+src/remotion/KeywordInfoGrammarDemo.tsx

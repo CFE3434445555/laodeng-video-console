@@ -1,0 +1,9 @@
+{
+  "modules": [
+    { "id": "project", "label": "项目配置", "enabled": true },
+    { "id": "rough-cut", "label": "文字粗剪", "enabled": false, "reserved": true },
+    { "id": "subtitle-review", "label": "字幕确认", "enabled": true },
+    { "id": "template", "label": "模板选择", "enabled": true },
+    { "id": "render", "label": "渲染", "enabled": false }
+  ]
+}

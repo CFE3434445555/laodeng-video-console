@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "projectId": "demo-001",
+  "title": "示例视频",
+  "mode": "talking-head",
+  "output": {
+    "orientation": "portrait",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "quality": "preview"
+  },
+  "inputs": {
+    "mainVideo": "D:/素材/口播.mp4",
+    "subtitleFile": "D:/素材/已校对字幕.srt",
+    "pptFile": "",
+    "broll": []
+  },
+  "checkpoints": {
+    "roughCut": "external",
+    "subtitlesReviewed": true
+  },
+  "timeline": [],
+  "components": {
+    "subtitle": "basic-subtitle",
+    "title": "clean-title",
+    "keyword": "cyber-keyword",
+    "transition": "fade"
+  }
+}

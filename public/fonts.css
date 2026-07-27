@@ -1,0 +1,6 @@
+@font-face {
+  font-family: 'Smiley Sans';
+  src: url('/fonts/smiley-sans-v2.0.1/SmileySans-Oblique.ttf.woff2') format('woff2');
+  font-display: swap;
+}
+.keyword-demo { font-size: 22px !important; }
