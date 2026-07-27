@@ -74,6 +74,8 @@ npm run console
 
 演示视频将通过 GitHub Release 或公开视频链接提供，不打包进仓库，避免克隆时下载大体积二进制文件。
 
+最新可下载版本与演示附件：[v0.1.0 基础开源版](https://github.com/CFE3434445555/laodeng-video-console/releases/tag/v0.1.0)
+
 ## 许可证
 
 [MIT License](LICENSE)。欢迎使用、修改和二次开发；请保留原许可证声明。
