@@ -33,10 +33,14 @@
 
 ## 启动
 
+第一次使用请按下面顺序：
+
 1. 下载或克隆本仓库。
-2. 双击 `start.bat`。
-3. 第一次启动会自动执行 `npm install`。
-4. 浏览器打开 `http://127.0.0.1:5683`。
+2. 双击 `setup.bat`，等待看到 `[Ready] Core video environment is ready.`。
+3. 双击 `start.bat`。
+4. 浏览器会自动打开；若没有自动打开，访问 `http://127.0.0.1:5683`。
+
+给第一次使用的用户，请直接看：[小白安装教程](docs/小白安装教程.md)。
 
 也可以在终端运行：
 
@@ -82,7 +86,7 @@ npm run console
 
 演示视频将通过 GitHub Release 或公开视频链接提供，不打包进仓库，避免克隆时下载大体积二进制文件。
 
-最新可下载版本与演示附件：[v0.1.0 基础开源版](https://github.com/CFE3434445555/laodeng-video-console/releases/tag/v0.1.0)
+最新可下载版本与演示附件：[v0.1.1 基础开源版](https://github.com/CFE3434445555/laodeng-video-console/releases/tag/v0.1.1)
 
 ## 许可证
 
