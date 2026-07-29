@@ -2,8 +2,9 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execFileSync, execSync } = require('child_process');
 const { loadProjectConfig, validateProjectConfig } = require('./src/core/project-config');
+const { inspectRuntime } = require('./scripts/runtime-doctor');
 
 const PORT = Number(process.env.PORT || 5683);
 const ROOT = __dirname;
@@ -128,18 +129,57 @@ function sameSource(metaPath, file) {
   } catch { return false; }
 }
 
+function quoteForCmd(value) {
+  // Keep the fallback shell command safe for ordinary Windows paths with spaces.
+  return `"${String(value).replace(/%/g, '%%').replace(/"/g, '""')}"`;
+}
+
+function parseDuration(output) {
+  const duration = Number(String(output || '').trim());
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error(`ffprobe returned an invalid duration: ${String(output || '').trim()}`);
+  return duration;
+}
+
+function probeDurationFallback(mediaPath) {
+  const args = ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', mediaPath];
+  const options = { encoding: 'utf8', windowsHide: true, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] };
+  const failures = [];
+
+  // Some Windows Node builds lose inherited stdio handles after long-running jobs.
+  // These two fallbacks intentionally mirror the stable paths used by the installer.
+  try {
+    return parseDuration(execFileSync(FFPROBE_BIN, args, options));
+  } catch (error) {
+    failures.push(`execFileSync: ${error.message}`);
+  }
+  const commandLine = [quoteForCmd(FFPROBE_BIN), ...args.map(quoteForCmd)].join(' ');
+  try {
+    return parseDuration(execSync(commandLine, options));
+  } catch (error) {
+    failures.push(`execSync: ${error.message}`);
+  }
+  throw new Error(failures.join('\n'));
+}
+
 function probeDuration(mediaPath) {
   return new Promise((resolve, reject) => {
     const child = spawn(FFPROBE_BIN, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', mediaPath], {
       windowsHide: true,
       env: process.env,
     });
-    let output = '';
+    let output = '', errors = '', spawnError = '';
     child.stdout.on('data', (chunk) => { output += chunk.toString(); });
-    child.on('error', reject);
+    child.stderr.on('data', (chunk) => { errors += chunk.toString(); });
+    child.on('error', (error) => { spawnError = `${error.code || 'ERROR'}: ${error.message}`; });
     child.on('close', (code) => {
-      const duration = Number(output.trim());
-      code === 0 && duration > 0 ? resolve(duration) : reject(new Error('无法读取视频时长'));
+      if (code === 0 && !spawnError) {
+        try { return resolve(parseDuration(output)); } catch (error) { errors = `${errors}\n${error.message}`; }
+      }
+      try {
+        return resolve(probeDurationFallback(mediaPath));
+      } catch (fallbackError) {
+        return reject(new Error(`ffprobe failed for ${mediaPath}\ncommand: ${FFPROBE_BIN}\nexit: ${code}\n${spawnError || errors || 'ffprobe returned no output'}\n--- Windows fallbacks ---\n${fallbackError.message}`));
+      }
     });
   });
 }
@@ -267,7 +307,10 @@ function serveFile(req, res) {
 
 async function api(req, res) {
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
-  if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, version: '0.1.0', port: PORT });
+  if (req.method === 'GET' && url.pathname === '/api/health') {
+    const runtime = await inspectRuntime();
+    return json(res, runtime.ok ? 200 : 503, { ...runtime, version: '0.2.0-dev', port: PORT });
+  }
   if (req.method === 'GET' && url.pathname === '/api/templates') return json(res, 200, { templates: [
     { id: 'talking-head', label: '口播主导' }, { id: 'ppt', label: 'PPT主导' }, { id: 'hybrid', label: '混合模式' }
   ] });

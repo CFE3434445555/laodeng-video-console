@@ -2,10 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const { build } = require('./build-render-props');
+const { warmupFfmpeg } = require('./remotion-ffmpeg-warmup');
 
 const configPath = process.argv[2];
 if (!configPath) process.exit(2);
 const result = build(configPath);
+warmupFfmpeg();
 const outputDir = path.resolve('outputs');
 const stateDir = path.resolve('state');
 fs.mkdirSync(outputDir, { recursive: true });

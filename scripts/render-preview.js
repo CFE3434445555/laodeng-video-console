@@ -2,11 +2,13 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const { build } = require('./build-render-props');
+const { warmupFfmpeg } = require('./remotion-ffmpeg-warmup');
 
 const configPath = process.argv[2];
 if (!configPath) process.exit(2);
 
 const result = build(configPath);
+warmupFfmpeg();
 const preview = result.config.preview || {};
 const fps = result.config.output.fps;
 const start = Math.round((preview.startSec || 0) * fps);

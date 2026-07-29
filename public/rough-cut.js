@@ -33,9 +33,14 @@
   const fileName = (file) => file.split(/[\\/]/).pop();
   const projectKey = (index) => `${$('projectId').value.trim() || 'project'}-part-${index + 1}`;
   const setMainVideo = (master, proxy = '') => {
+    const changed = $('mainVideo').value.trim() !== master;
     $('mainVideo').value = master;
     proxyInput.value = proxy;
     proxyInput.dataset.source = master;
+    // 让向导草稿与后续步骤立刻拿到同一份主视频状态。
+    $('mainVideo').dispatchEvent(new Event('input', { bubbles: true }));
+    $('mainVideo').dispatchEvent(new Event('change', { bubbles: true }));
+    if (changed) window.dispatchEvent(new CustomEvent('laodeng:main-video-changed', { detail: { mainVideo: master } }));
   };
   // 用户手动换片段时，旧 720P 代理不能继续沿用，否则会出现“画面是上一段、字幕是这一段”。
   $('mainVideo').addEventListener('input', () => {
@@ -48,6 +53,13 @@
   const refreshMerge = () => {
     const ready = mediaItems.length >= 2 && outputs.length === mediaItems.length && outputs.every(Boolean);
     $('roughMerge').disabled = !ready;
+    $('roughMerge').style.display = mediaItems.length >= 2 ? '' : 'none';
+    if (mediaItems.length === 1) {
+      $('roughBatchStatus').textContent = outputs[0]
+        ? '单段口播已设为主视频，无需合并，可直接进入下一步。'
+        : '单段口播：确认粗剪或选择“无需剪辑，原片加入”后可直接进入下一步。';
+      return;
+    }
     if (mediaItems.length) $('roughBatchStatus').textContent = `已准备 ${outputs.filter(Boolean).length}/${mediaItems.length} 段；全部准备后可按顺序合并。`;
   };
 
@@ -117,11 +129,20 @@
     panel.querySelector('.rough-keep').onclick = async () => {
       outputs[index] = media;
       if (mediaItems.length === 1) {
+        // 单段不依赖代理生成成功；先写入主视频，避免下一步读到空状态。
+        setMainVideo(media);
+        refreshMerge();
         status.textContent = '正在生成720P预览代理……';
         try {
           const result = await api('/api/roughcut/proxy', { media, projectId: projectKey(index) });
           setMainVideo(media, result.proxy);
-        } catch (error) { status.textContent = `代理生成失败：${error.message.split('\n')[0]}`; return; }
+        } catch (error) {
+          status.textContent = `已设为主视频；720P代理生成失败，可继续下一步：${error.message.split('\n')[0]}`;
+          return;
+        }
+        status.textContent = '已设为当前主视频，可直接进入下一步。';
+        refreshMerge();
+        return;
       }
       status.textContent = '已将原片加入待合并列表。';
       refreshMerge();

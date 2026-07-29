@@ -6,6 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "console": "node server.js",
+    "doctor": "node scripts/runtime-doctor.js",
     "inspect": "node scripts/inspect-project.js config/project.example.json",
     "validate": "node scripts/validate-project.js config/project.example.json",
     "check:components": "node scripts/check-component-library.js",
